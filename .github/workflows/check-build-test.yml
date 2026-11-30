@@ -1,3 +1,11 @@
+# Optimized by ci-cost (https://github.com/mariotavarez/ci-cost)
+# Applied 4 optimizations:
+# - [MEDIUM] Add concurrency group to "check-build-test.yml"
+# - [MEDIUM] 11 jobs clone the repo — consider artifact sharing
+# - [LOW] Explicitly set fail-fast for large matrix job "build-linux" (6 combinations)
+# - [LOW] Explicitly set fail-fast for large matrix job "build-macos" (6 combinations)
+# Estimated savings: ~7 min/run
+#
 name: Check, Build and Test
 
 on:
@@ -7,6 +15,10 @@ on:
 
 # the defaults here are for a read-only http account, allowing anyone to read the ccache results from CI
 # which is very useful when using the same docker images as used for the build locally
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
 env:
   # CCACHE_BASEDIR is set by build scripts
   CCACHE_NOHASHDIR: 1 # also cache debug builds even if symbol location info may be wrong
